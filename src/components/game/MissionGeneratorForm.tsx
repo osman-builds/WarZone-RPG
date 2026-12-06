@@ -108,7 +108,7 @@ export function MissionGeneratorForm() {
                     />
                   </FormControl>
                   <FormDescription>
-                    This intel helps in tailoring the next mission. (Current: {playerStats.gameProgress.substring(0,50)}...)
+                    Brief your CO on recent field activity. The more detail, the sharper the intel.
                   </FormDescription>
                   <FormMessage />
                 </FormItem>

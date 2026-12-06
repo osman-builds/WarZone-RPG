@@ -146,8 +146,8 @@ export function LandingPage() {
         <div className="animate-slide-up-4 w-full grid grid-cols-3 gap-2 text-center">
           {[
             { label: 'Missions', value: '∞' },
-            { label: 'No API Key', value: '✓' },
-            { label: 'Free Play', value: '✓' },
+            { label: 'Difficulty', value: '3' },
+            { label: 'Locations', value: '5' },
           ].map(({ label, value }) => (
             <div key={label} className="card-3d border border-border/40 rounded py-2 px-1 bg-card/50 backdrop-blur-sm">
               <p className="text-[#C5A028] font-brand font-black text-base">{value}</p>

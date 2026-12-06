@@ -85,7 +85,7 @@ export default function ScoresPage() {
           <CardHeader className="text-center">
             <Trophy className="w-12 h-12 mx-auto text-primary mb-3" />
             <CardTitle className="text-3xl font-bold">Hall of Fame</CardTitle>
-            <p className="text-muted-foreground text-sm">Top 10 scores saved on this device</p>
+            <p className="text-muted-foreground text-sm">The top operatives across all engagements</p>
           </CardHeader>
           <CardContent className="space-y-4">
             {/* Current session stat */}
