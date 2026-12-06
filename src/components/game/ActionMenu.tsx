@@ -1,21 +1,21 @@
-"use client";
+'use client';
 
+import dynamic from 'next/dynamic';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
 import { useGameContext } from '@/contexts/GameContext';
 import { useToast } from '@/hooks/use-toast';
-import { Binoculars, Backpack, Bed, Wand2, Skull, Shield, Package } from 'lucide-react';
+import type { BattlefieldCallbacks } from './InteractiveBattlefield';
+import { Wand2, Bed, RefreshCw } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
-const SCOUT_LOCATIONS = [
-  { location: 'Abandoned Factory', enemies: Math.floor(Math.random() * 5) + 1, intel: 'Enemy supply cache spotted nearby.' },
-  { location: 'Ruined Village', enemies: Math.floor(Math.random() * 3), intel: 'Civilians reported. Minimal hostiles.' },
-  { location: 'Mountain Pass', enemies: Math.floor(Math.random() * 8) + 2, intel: 'Heavy fortification detected.' },
-  { location: 'Coastal Docks', enemies: Math.floor(Math.random() * 4) + 1, intel: 'Enemy patrol boats active.' },
-  { location: 'Dense Forest', enemies: Math.floor(Math.random() * 6) + 1, intel: 'Ambush positions identified.' },
-];
+const InteractiveBattlefield = dynamic(
+  () => import('./InteractiveBattlefield').then(m => ({ default: m.InteractiveBattlefield })),
+  { ssr: false, loading: () => (
+    <div className="w-full h-full flex items-center justify-center bg-background/80">
+      <p className="text-[#C5A028] font-brand text-xs uppercase tracking-widest animate-pulse">Loading battlefield…</p>
+    </div>
+  )},
+);
 
 interface ActionMenuProps {
   onGenerateMissionClick: () => void;
@@ -24,196 +24,94 @@ interface ActionMenuProps {
 export function ActionMenu({ onGenerateMissionClick }: ActionMenuProps) {
   const { playerStats, setPlayerStats, gainXP, addKill, addScore, addLogEntry } = useGameContext();
   const { toast } = useToast();
-  const [inventoryOpen, setInventoryOpen] = useState(false);
-  const [scoutResult, setScoutResult] = useState<{ location: string; enemies: number; intel: string } | null>(null);
-  const [scoutOpen, setScoutOpen] = useState(false);
-  const [cooldowns, setCooldowns] = useState<Record<string, boolean>>({});
+  const [restCooldown, setRestCooldown] = useState(false);
 
-  const setCooldown = (action: string, ms: number) => {
-    setCooldowns(prev => ({ ...prev, [action]: true }));
-    setTimeout(() => setCooldowns(prev => ({ ...prev, [action]: false })), ms);
+  const handleKill = () => {
+    addKill();
+    gainXP(25);
+    addScore(100);
   };
 
-  const handleScout = () => {
-    if (cooldowns['scout']) return;
-    const result = SCOUT_LOCATIONS[Math.floor(Math.random() * SCOUT_LOCATIONS.length)];
-    const fixedResult = {
-      location: result.location,
-      enemies: Math.floor(Math.random() * 7) + (playerStats.level > 3 ? 3 : 1),
-      intel: result.intel,
-    };
-    setScoutResult(fixedResult);
-    setScoutOpen(true);
-    setPlayerStats({ currentLocation: fixedResult.location });
+  const handleDamage = (dmg: number) => {
+    const newHp = Math.max(0, playerStats.health - dmg);
+    setPlayerStats({ health: newHp });
+    addLogEntry(`Took ${dmg} damage from enemy return fire. HP: ${newHp}/${playerStats.maxHealth}.`, 'danger');
+    if (newHp < playerStats.maxHealth * 0.3) {
+      toast({ title: '🩸 Critical health!', description: 'Find cover and rest.', variant: 'destructive' });
+    }
+  };
+
+  const handleScout = (location: string, enemyCount: number) => {
+    setPlayerStats({ currentLocation: location });
     gainXP(10);
     addScore(50);
-    addLogEntry(`Scouted ${fixedResult.location}: ${fixedResult.enemies} enemies spotted. ${fixedResult.intel}`, 'warning');
-    setCooldown('scout', 3000);
-    toast({ title: '🔭 Area Scouted', description: `Intelligence gathered from ${fixedResult.location}.` });
-  };
-
-  const handleEngage = () => {
-    if (!scoutResult) return;
-    const enemies = scoutResult.enemies;
-    const hitChance = 0.6 + playerStats.level * 0.05;
-    let kills = 0;
-    let damageReceived = 0;
-    for (let i = 0; i < enemies; i++) {
-      if (Math.random() < hitChance) {
-        kills++;
-        addKill();
-        gainXP(25);
-        addScore(100);
-      } else {
-        damageReceived += Math.floor(Math.random() * 15) + 5;
-      }
-    }
-    const newHealth = Math.max(0, playerStats.health - damageReceived);
-    setPlayerStats({ health: newHealth });
-    addLogEntry(`Engaged at ${scoutResult.location}: ${kills}/${enemies} neutralized. Took ${damageReceived} damage.`, 'danger');
-    toast({
-      title: `⚔️ Engagement Complete`,
-      description: `${kills} enemies neutralized. Took ${damageReceived} damage.`,
-      variant: newHealth < 30 ? 'destructive' : 'default',
-    });
-    setScoutOpen(false);
-    setScoutResult(null);
-  };
-
-  const handleInventory = () => {
-    setInventoryOpen(true);
+    addLogEntry(`Moving into ${location} — ${enemyCount} enemies in range.`, 'warning');
+    toast({ title: `📍 ${location}`, description: `${enemyCount} enemies nearby. Engage with caution.` });
   };
 
   const handleRest = () => {
-    if (cooldowns['rest']) return;
+    if (restCooldown) return;
     if (playerStats.health >= playerStats.maxHealth) {
-      toast({ title: 'Already at full health', description: 'No recovery needed.', variant: 'default' });
+      toast({ title: 'Already at full health' });
       return;
     }
-    const healAmount = Math.floor(playerStats.maxHealth * 0.3);
-    const newHealth = Math.min(playerStats.health + healAmount, playerStats.maxHealth);
-    setPlayerStats({ health: newHealth });
+    const heal = Math.floor(playerStats.maxHealth * 0.3);
+    const newHp = Math.min(playerStats.health + heal, playerStats.maxHealth);
+    setPlayerStats({ health: newHp });
     gainXP(5);
-    addLogEntry(`Rested and recovered ${healAmount} HP. Health: ${newHealth}/${playerStats.maxHealth}.`, 'success');
-    setCooldown('rest', 5000);
-    toast({
-      title: '💤 Rested & Recovered',
-      description: `Restored ${healAmount} HP. Health: ${newHealth}/${playerStats.maxHealth}.`,
-    });
+    addLogEntry(`Rested — recovered ${heal} HP. HP: ${newHp}/${playerStats.maxHealth}.`, 'success');
+    toast({ title: `💤 Recovered ${heal} HP` });
+    setRestCooldown(true);
+    setTimeout(() => setRestCooldown(false), 5000);
+  };
+
+  const callbacks: BattlefieldCallbacks = {
+    onKill: handleKill,
+    onDamage: handleDamage,
+    onScout: handleScout,
+    onRest: handleRest,
+    playerHealth: playerStats.health,
+    playerMaxHealth: playerStats.maxHealth,
+    playerLevel: playerStats.level,
   };
 
   return (
-    <div className="space-y-3">
-      <h3 className="text-xs font-brand font-bold uppercase tracking-widest text-primary mb-3 border-b border-border/30 pb-2">
-        ◈ Player Actions
-      </h3>
+    <div className="flex flex-col h-full gap-3">
+      {/* 3D interactive battlefield — takes all available height */}
+      <div className="flex-1 min-h-[420px] rounded-md overflow-hidden border border-[#C5A028]/20 shadow-3d">
+        <InteractiveBattlefield callbacks={callbacks} className="w-full h-full" />
+      </div>
 
-      <Button onClick={onGenerateMissionClick} className="w-full justify-start btn-3d font-brand uppercase tracking-wider text-xs">
-        <Wand2 className="mr-2 h-4 w-4" />
-        Generate New Mission
-      </Button>
-
-      <Button
-        onClick={handleScout}
-        variant="outline"
-        className="w-full justify-start btn-3d font-brand uppercase tracking-wider text-xs border-border/50 bg-muted/20 hover:bg-muted/40"
-        disabled={cooldowns['scout']}
-      >
-        <Binoculars className="mr-2 h-4 w-4" />
-        {cooldowns['scout'] ? 'Scouting…' : 'Scout Area'}
-      </Button>
-
-      <Button
-        onClick={handleInventory}
-        variant="outline"
-        className="w-full justify-start btn-3d font-brand uppercase tracking-wider text-xs border-border/50 bg-muted/20 hover:bg-muted/40"
-      >
-        <Backpack className="mr-2 h-4 w-4" />
-        Check Inventory
-      </Button>
-
-      <Button
-        onClick={handleRest}
-        variant="outline"
-        className="w-full justify-start btn-3d font-brand uppercase tracking-wider text-xs border-border/50 bg-muted/20 hover:bg-muted/40"
-        disabled={cooldowns['rest'] || playerStats.health >= playerStats.maxHealth}
-      >
-        <Bed className="mr-2 h-4 w-4" />
-        {cooldowns['rest'] ? 'Resting…' : 'Rest & Recover'}
-      </Button>
-
-      {/* Scout Result Dialog */}
-      <Dialog open={scoutOpen} onOpenChange={setScoutOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Binoculars className="h-5 w-5 text-primary" />
-              Scout Report — {scoutResult?.location}
-            </DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 py-2">
-            <div className="flex items-center gap-3">
-              <Skull className="h-5 w-5 text-destructive" />
-              <span className="text-sm">Enemy count: <strong>{scoutResult?.enemies}</strong></span>
-            </div>
-            <div className="flex items-center gap-3">
-              <Shield className="h-5 w-5 text-blue-400" />
-              <span className="text-sm">{scoutResult?.intel}</span>
-            </div>
-            <Separator />
-            <p className="text-xs text-muted-foreground">Your location has been updated. You can now engage the enemy.</p>
-            <div className="flex gap-3">
-              <Button onClick={handleEngage} variant="destructive" className="flex-1">
-                <Skull className="mr-2 h-4 w-4" /> Engage Enemy
-              </Button>
-              <Button onClick={() => setScoutOpen(false)} variant="outline" className="flex-1">
-                Retreat
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* Inventory Dialog */}
-      <Dialog open={inventoryOpen} onOpenChange={setInventoryOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Package className="h-5 w-5 text-primary" />
-              Inventory — {playerStats.name}
-            </DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 py-2">
-            <div>
-              <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2">Equipped Gear</p>
-              <div className="flex flex-wrap gap-2">
-                {playerStats.gear.map((item, i) => (
-                  <Badge key={i} variant="secondary">{item}</Badge>
-                ))}
-              </div>
-            </div>
-            <Separator />
-            <div className="grid grid-cols-2 gap-3 text-sm">
-              <div className="p-3 bg-muted/40 rounded-md">
-                <p className="text-muted-foreground text-xs">Level</p>
-                <p className="font-bold text-lg">{playerStats.level}</p>
-              </div>
-              <div className="p-3 bg-muted/40 rounded-md">
-                <p className="text-muted-foreground text-xs">Total Kills</p>
-                <p className="font-bold text-lg">{playerStats.kills}</p>
-              </div>
-              <div className="p-3 bg-muted/40 rounded-md">
-                <p className="text-muted-foreground text-xs">Score</p>
-                <p className="font-bold text-lg">{playerStats.score.toLocaleString()}</p>
-              </div>
-              <div className="p-3 bg-muted/40 rounded-md">
-                <p className="text-muted-foreground text-xs">XP</p>
-                <p className="font-bold text-lg">{playerStats.xp} / {playerStats.xpToNextLevel}</p>
-              </div>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+      {/* Minimal overlay controls below the viewport */}
+      <div className="flex gap-2 flex-shrink-0">
+        <Button
+          onClick={onGenerateMissionClick}
+          size="sm"
+          className="flex-1 btn-3d font-brand uppercase tracking-wider text-xs"
+        >
+          <Wand2 className="mr-1.5 h-3.5 w-3.5" />
+          Mission HQ
+        </Button>
+        <Button
+          onClick={handleRest}
+          size="sm"
+          variant="outline"
+          disabled={restCooldown || playerStats.health >= playerStats.maxHealth}
+          className="flex-1 btn-3d font-brand uppercase tracking-wider text-xs border-border/50 bg-muted/20"
+        >
+          <Bed className="mr-1.5 h-3.5 w-3.5" />
+          {restCooldown ? 'Resting…' : 'Rest'}
+        </Button>
+        <Button
+          onClick={() => window.location.reload()}
+          size="sm"
+          variant="outline"
+          className="btn-3d font-brand uppercase tracking-wider text-xs border-border/50 bg-muted/20 px-3"
+          title="Respawn battlefield"
+        >
+          <RefreshCw className="h-3.5 w-3.5" />
+        </Button>
+      </div>
     </div>
   );
 }
