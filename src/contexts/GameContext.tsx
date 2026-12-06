@@ -1,7 +1,8 @@
 "use client";
 
 import type { ReactNode } from 'react';
-import { createContext, useContext, useState, useCallback } from 'react';
+import { createContext, useContext, useState, useCallback, useRef } from 'react';
+
 export interface PlayerStats {
   name: string;
   level: number;
@@ -69,14 +70,16 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [playerStats, setPlayerStatsState] = useState<PlayerStats>(initialPlayerStats);
   const [currentMission, setCurrentMissionState] = useState<Mission | null>(null);
   const [isLoadingMission, setIsLoadingMission] = useState<boolean>(false);
+  const logIdRef = useRef(1); // monotonically incrementing — never duplicates
   const [gameLog, setGameLog] = useState<LogEntry[]>([
     { id: '0', timestamp: new Date(), message: 'Operator deployed to Firebase Phoenix. Awaiting orders.', type: 'info' },
   ]);
 
   const addLogEntry = useCallback((message: string, type: LogEntry['type'] = 'info') => {
+    const id = String(logIdRef.current++);
     setGameLog(prev => [
-      { id: Date.now().toString(), timestamp: new Date(), message, type },
-      ...prev.slice(0, 49), // keep last 50 entries
+      { id, timestamp: new Date(), message, type },
+      ...prev.slice(0, 49),
     ]);
   }, []);
 

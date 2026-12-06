@@ -103,37 +103,43 @@ export function ActionMenu({ onGenerateMissionClick }: ActionMenuProps) {
   };
 
   return (
-    <div className="p-4 bg-card rounded-lg shadow-md space-y-3">
-      <h3 className="text-lg font-semibold text-primary mb-2 border-b pb-2">Player Actions</h3>
+    <div className="space-y-3">
+      <h3 className="text-xs font-brand font-bold uppercase tracking-widest text-primary mb-3 border-b border-border/30 pb-2">
+        ◈ Player Actions
+      </h3>
 
-      <Button onClick={onGenerateMissionClick} className="w-full justify-start">
-        <Wand2 className="mr-2 h-5 w-5" />
+      <Button onClick={onGenerateMissionClick} className="w-full justify-start btn-3d font-brand uppercase tracking-wider text-xs">
+        <Wand2 className="mr-2 h-4 w-4" />
         Generate New Mission
       </Button>
 
       <Button
         onClick={handleScout}
         variant="outline"
-        className="w-full justify-start"
+        className="w-full justify-start btn-3d font-brand uppercase tracking-wider text-xs border-border/50 bg-muted/20 hover:bg-muted/40"
         disabled={cooldowns['scout']}
       >
-        <Binoculars className="mr-2 h-5 w-5" />
-        {cooldowns['scout'] ? 'Scouting...' : 'Scout Area'}
+        <Binoculars className="mr-2 h-4 w-4" />
+        {cooldowns['scout'] ? 'Scouting…' : 'Scout Area'}
       </Button>
 
-      <Button onClick={handleInventory} variant="outline" className="w-full justify-start">
-        <Backpack className="mr-2 h-5 w-5" />
+      <Button
+        onClick={handleInventory}
+        variant="outline"
+        className="w-full justify-start btn-3d font-brand uppercase tracking-wider text-xs border-border/50 bg-muted/20 hover:bg-muted/40"
+      >
+        <Backpack className="mr-2 h-4 w-4" />
         Check Inventory
       </Button>
 
       <Button
         onClick={handleRest}
         variant="outline"
-        className="w-full justify-start"
+        className="w-full justify-start btn-3d font-brand uppercase tracking-wider text-xs border-border/50 bg-muted/20 hover:bg-muted/40"
         disabled={cooldowns['rest'] || playerStats.health >= playerStats.maxHealth}
       >
-        <Bed className="mr-2 h-5 w-5" />
-        {cooldowns['rest'] ? 'Resting...' : 'Rest & Recover'}
+        <Bed className="mr-2 h-4 w-4" />
+        {cooldowns['rest'] ? 'Resting…' : 'Rest & Recover'}
       </Button>
 
       {/* Scout Result Dialog */}
