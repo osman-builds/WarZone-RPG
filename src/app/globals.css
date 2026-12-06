@@ -2,111 +2,233 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ─── Brand fonts ─────────────────────────────────────────────────────────── */
 body {
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-mono), 'Courier New', monospace;
 }
 
+.font-brand {
+  font-family: var(--font-orbitron), 'Share Tech Mono', monospace;
+}
+
+/* ─── CSS custom properties ───────────────────────────────────────────────── */
 @layer base {
   :root {
-    --background: 220 10% 10%; /* Dark Slate Blue/Gray */
-    --foreground: 220 10% 90%; /* Light Grayish Blue */
+    /* Core palette — deep gunmetal with gold accent */
+    --background:        220 15%  7%;   /* #0d1017 near-black */
+    --foreground:        210 15% 85%;   /* soft light grey  */
 
-    --card: 220 10% 13%; /* Slightly Lighter Dark Slate */
-    --card-foreground: 220 10% 90%;
+    --card:              220 14% 11%;
+    --card-foreground:   210 15% 85%;
 
-    --popover: 220 10% 13%;
-    --popover-foreground: 220 10% 90%;
+    --popover:           220 14% 11%;
+    --popover-foreground:210 15% 85%;
 
-    --primary: 50 46% 56%; /* Muted Gold */
-    --primary-foreground: 220 20% 5%; /* Very Dark, for text on gold */
+    --primary:           43  70% 47%;   /* #C5A028 gold      */
+    --primary-foreground:220 20%  5%;
 
-    --secondary: 220 10% 20%; /* Another shade of dark */
-    --secondary-foreground: 220 10% 90%;
+    --secondary:         220 12% 18%;
+    --secondary-foreground: 210 15% 85%;
 
-    --muted: 220 10% 25%;
-    --muted-foreground: 220 10% 60%; /* Less bright foreground */
+    --muted:             220 12% 20%;
+    --muted-foreground:  210 10% 50%;
 
-    --accent: 50 46% 56%; /* Muted Gold for other accents */
-    --accent-foreground: 220 20% 5%;
+    --accent:            43  70% 47%;
+    --accent-foreground: 220 20%  5%;
 
-    --destructive: 0 70% 40%; /* Darker Red */
+    --destructive:       0   75% 45%;   /* blood red         */
     --destructive-foreground: 0 0% 98%;
 
-    --border: 220 10% 20%; /* Subtle border */
-    --input: 220 10% 20%;  /* Input background */
-    --ring: 50 46% 56%; /* Muted Gold for focus rings */
-    
-    --chart-1: 50 46% 56%;
-    --chart-2: 220 10% 60%;
-    --chart-3: 220 10% 40%;
-    --chart-4: 50 46% 36%;
-    --chart-5: 220 10% 80%;
+    --border:            220 12% 17%;
+    --input:             220 12% 17%;
+    --ring:              43  70% 47%;
 
-    --radius: 0.5rem;
+    --chart-1: 43  70% 47%;
+    --chart-2: 210 15% 55%;
+    --chart-3: 210 15% 35%;
+    --chart-4: 43  70% 32%;
+    --chart-5: 210 15% 75%;
 
-    /* Sidebar specific colors */
-    --sidebar-background: 220 10% 8%; /* Even darker for sidebar */
-    --sidebar-foreground: 220 10% 85%;
-    --sidebar-primary: 50 46% 56%;
+    --radius: 0.375rem;
+
+    --sidebar-background:    220 15%  6%;
+    --sidebar-foreground:    210 15% 80%;
+    --sidebar-primary:       43  70% 47%;
     --sidebar-primary-foreground: 220 20% 5%;
-    --sidebar-accent: 50 46% 40%; /* Darker gold for sidebar accents */
-    --sidebar-accent-foreground: 220 10% 90%;
-    --sidebar-border: 220 10% 15%;
-    --sidebar-ring: 50 46% 56%;
+    --sidebar-accent:        43  70% 35%;
+    --sidebar-accent-foreground: 210 15% 85%;
+    --sidebar-border:        220 12% 14%;
+    --sidebar-ring:          43  70% 47%;
   }
 
   .dark {
-    --background: 220 10% 10%;
-    --foreground: 220 10% 90%;
-
-    --card: 220 10% 13%;
-    --card-foreground: 220 10% 90%;
-
-    --popover: 220 10% 13%;
-    --popover-foreground: 220 10% 90%;
-
-    --primary: 50 46% 56%;
-    --primary-foreground: 220 20% 5%;
-
-    --secondary: 220 10% 20%;
-    --secondary-foreground: 220 10% 90%;
-
-    --muted: 220 10% 25%;
-    --muted-foreground: 220 10% 60%;
-
-    --accent: 50 46% 56%;
-    --accent-foreground: 220 20% 5%;
-
-    --destructive: 0 70% 40%;
+    --background:        220 15%  7%;
+    --foreground:        210 15% 85%;
+    --card:              220 14% 11%;
+    --card-foreground:   210 15% 85%;
+    --popover:           220 14% 11%;
+    --popover-foreground:210 15% 85%;
+    --primary:           43  70% 47%;
+    --primary-foreground:220 20%  5%;
+    --secondary:         220 12% 18%;
+    --secondary-foreground: 210 15% 85%;
+    --muted:             220 12% 20%;
+    --muted-foreground:  210 10% 50%;
+    --accent:            43  70% 47%;
+    --accent-foreground: 220 20%  5%;
+    --destructive:       0   75% 45%;
     --destructive-foreground: 0 0% 98%;
-
-    --border: 220 10% 20%;
-    --input: 220 10% 20%;
-    --ring: 50 46% 56%;
-    
-    --chart-1: 50 46% 56%;
-    --chart-2: 220 10% 60%;
-    --chart-3: 220 10% 40%;
-    --chart-4: 50 46% 36%;
-    --chart-5: 220 10% 80%;
-
-    /* Sidebar specific colors */
-    --sidebar-background: 220 10% 8%;
-    --sidebar-foreground: 220 10% 85%;
-    --sidebar-primary: 50 46% 56%;
+    --border:            220 12% 17%;
+    --input:             220 12% 17%;
+    --ring:              43  70% 47%;
+    --chart-1: 43  70% 47%;
+    --chart-2: 210 15% 55%;
+    --chart-3: 210 15% 35%;
+    --chart-4: 43  70% 32%;
+    --chart-5: 210 15% 75%;
+    --sidebar-background:    220 15%  6%;
+    --sidebar-foreground:    210 15% 80%;
+    --sidebar-primary:       43  70% 47%;
     --sidebar-primary-foreground: 220 20% 5%;
-    --sidebar-accent: 50 46% 40%;
-    --sidebar-accent-foreground: 220 10% 90%;
-    --sidebar-border: 220 10% 15%;
-    --sidebar-ring: 50 46% 56%;
+    --sidebar-accent:        43  70% 35%;
+    --sidebar-accent-foreground: 210 15% 85%;
+    --sidebar-border:        220 12% 14%;
+    --sidebar-ring:          43  70% 47%;
   }
 }
 
 @layer base {
-  * {
-    @apply border-border;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground; }
+}
+
+/* ─── Atmospheric animations ──────────────────────────────────────────────── */
+
+/* Scanline overlay — apply to any full-screen element */
+.scanlines::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    rgba(0, 0, 0, 0.18) 3px,
+    rgba(0, 0, 0, 0.18) 4px
+  );
+  z-index: 10;
+}
+
+/* Tactical grid background */
+.grid-bg {
+  background-image:
+    linear-gradient(rgba(197, 160, 40, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(197, 160, 40, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Vignette — darken edges for cinematic depth */
+.vignette::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.75) 100%);
+  z-index: 5;
+}
+
+/* Flicker animation — for the hero logo */
+@keyframes flicker {
+  0%, 95%, 100% { opacity: 1; }
+  96%           { opacity: 0.85; }
+  97%           { opacity: 1; }
+  98%           { opacity: 0.9; }
+}
+
+.animate-flicker {
+  animation: flicker 6s infinite;
+}
+
+/* Pulse glow — gold ring pulse around logo */
+@keyframes gold-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(197,160,40,0); }
+  50%       { box-shadow: 0 0 24px 6px rgba(197,160,40,0.25); }
+}
+
+.animate-gold-pulse {
+  animation: gold-pulse 3s ease-in-out infinite;
+}
+
+/* Blinking cursor for the callsign input label */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+.animate-blink {
+  animation: blink 1s step-end infinite;
+}
+
+/* Slide-up entrance */
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.animate-slide-up {
+  animation: slide-up 0.6s ease-out forwards;
+}
+
+/* Staggered children slide-up */
+.animate-slide-up-1 { animation: slide-up 0.5s 0.1s ease-out both; }
+.animate-slide-up-2 { animation: slide-up 0.5s 0.25s ease-out both; }
+.animate-slide-up-3 { animation: slide-up 0.5s 0.4s ease-out both; }
+.animate-slide-up-4 { animation: slide-up 0.5s 0.55s ease-out both; }
+
+/* Gold shimmer on wordmark */
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    #8a6e10 0%,
+    #C5A028 30%,
+    #f0d060 50%,
+    #C5A028 70%,
+    #8a6e10 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 4s linear infinite;
+}
+
+/* Red glint for "Zone" in wordmark */
+.text-wz-red { color: #e63535; }
+
+/* Tactical bracket corners — utility */
+.bracket-corners {
+  position: relative;
+}
+.bracket-corners::before,
+.bracket-corners::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: #C5A028;
+  border-style: solid;
+}
+.bracket-corners::before {
+  top: -2px; left: -2px;
+  border-width: 2px 0 0 2px;
+}
+.bracket-corners::after {
+  bottom: -2px; right: -2px;
+  border-width: 0 2px 2px 0;
 }

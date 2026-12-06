@@ -9,6 +9,10 @@ export default {
   ],
   theme: {
   	extend: {
+  		fontFamily: {
+  			brand: ['var(--font-orbitron)', 'Share Tech Mono', 'monospace'],
+  			mono:  ['var(--font-geist-mono)', 'Courier New', 'monospace'],
+  		},
   		colors: {
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',

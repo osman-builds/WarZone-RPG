@@ -1,19 +1,52 @@
+'use client';
 
-import { Crosshair } from 'lucide-react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { WarZoneLogo } from './WarZoneLogo';
+import { cn } from '@/lib/utils';
+
+const NAV_LINKS = [
+  { href: '/',       label: 'Home'   },
+  { href: '/game',   label: 'Deploy' },
+  { href: '/scores', label: 'Intel'  },
+];
 
 export function GameHeader() {
+  const pathname = usePathname();
+
   return (
-    <header className="py-4 px-6 bg-card shadow-md sticky top-0 z-50">
-      <div className="container mx-auto flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2 text-2xl font-bold text-primary hover:text-primary/80 transition-colors">
-          <Crosshair className="h-8 w-8" />
-          <span>WarZone RPG</span>
+    <header className="sticky top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-md">
+      {/* Top accent bar */}
+      <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#C5A028] to-transparent" />
+
+      <div className="container mx-auto flex items-center justify-between px-4 py-3">
+        {/* Logo */}
+        <Link href="/" className="group flex items-center gap-0 outline-none">
+          <WarZoneLogo size={36} showWordmark wordmarkSize="sm" className="transition-opacity group-hover:opacity-80" />
         </Link>
-        <nav className="flex gap-4">
-          <Link href="/" className="text-foreground hover:text-primary transition-colors">Home</Link>
-          <Link href="/game" className="text-foreground hover:text-primary transition-colors">Game</Link>
-          <Link href="/scores" className="text-foreground hover:text-primary transition-colors">Scores</Link>
+
+        {/* Nav */}
+        <nav className="flex items-center gap-1">
+          {NAV_LINKS.map(({ href, label }) => {
+            const active = pathname === href;
+            return (
+              <Link
+                key={href}
+                href={href}
+                className={cn(
+                  'relative px-3 py-1.5 text-xs font-brand font-bold uppercase tracking-widest transition-colors',
+                  active
+                    ? 'text-primary'
+                    : 'text-muted-foreground hover:text-foreground',
+                )}
+              >
+                {active && (
+                  <span className="absolute inset-x-0 -bottom-[1px] h-[2px] bg-primary rounded-full" />
+                )}
+                {label}
+              </Link>
+            );
+          })}
         </nav>
       </div>
     </header>
