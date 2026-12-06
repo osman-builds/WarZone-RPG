@@ -1,4 +1,2 @@
-import { config } from 'dotenv';
-config();
-
-import '@/ai/flows/generate-mission.ts';
+// Genkit removed — no AI dev server needed.
+export {};

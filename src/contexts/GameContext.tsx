@@ -1,28 +1,40 @@
-
 "use client";
 
 import type { ReactNode } from 'react';
 import { createContext, useContext, useState, useCallback } from 'react';
-import type { GenerateMissionOutput } from '@/ai/flows/generate-mission';
-
 export interface PlayerStats {
   name: string;
   level: number;
   health: number;
   maxHealth: number;
+  xp: number;
+  xpToNextLevel: number;
+  kills: number;
+  score: number;
   gear: string[];
   currentLocation: string;
   gameProgress: string;
 }
 
-export interface Mission extends GenerateMissionOutput {
-  objective: string; // Overriding from GenerateMissionOutput for clarity, though it's the same.
+export interface Mission {
+  missionObjective: string;
+  estimatedCompletionTime: string;
+  reward: string;
+  objective: string;
+}
+
+export interface LogEntry {
+  id: string;
+  timestamp: Date;
+  message: string;
+  type: 'info' | 'success' | 'warning' | 'danger';
 }
 
 interface GameState {
   playerStats: PlayerStats;
   currentMission: Mission | null;
   isLoadingMission: boolean;
+  gameLog: LogEntry[];
 }
 
 interface GameContextType extends GameState {
@@ -30,6 +42,11 @@ interface GameContextType extends GameState {
   setCurrentMission: (mission: Mission | null) => void;
   updateGameProgress: (progress: string) => void;
   setMissionLoadingStatus: (isLoading: boolean) => void;
+  addLogEntry: (message: string, type: LogEntry['type']) => void;
+  gainXP: (amount: number) => void;
+  addKill: () => void;
+  addScore: (points: number) => void;
+  completeMission: () => void;
 }
 
 const initialPlayerStats: PlayerStats = {
@@ -37,6 +54,10 @@ const initialPlayerStats: PlayerStats = {
   level: 1,
   health: 100,
   maxHealth: 100,
+  xp: 0,
+  xpToNextLevel: 100,
+  kills: 0,
+  score: 0,
   gear: ['Standard Issue Rifle', 'Kevlar Vest'],
   currentLocation: 'Firebase Phoenix',
   gameProgress: 'Newly deployed to the warzone. Awaiting first mission orders.',
@@ -48,32 +69,86 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [playerStats, setPlayerStatsState] = useState<PlayerStats>(initialPlayerStats);
   const [currentMission, setCurrentMissionState] = useState<Mission | null>(null);
   const [isLoadingMission, setIsLoadingMission] = useState<boolean>(false);
+  const [gameLog, setGameLog] = useState<LogEntry[]>([
+    { id: '0', timestamp: new Date(), message: 'Operator deployed to Firebase Phoenix. Awaiting orders.', type: 'info' },
+  ]);
+
+  const addLogEntry = useCallback((message: string, type: LogEntry['type'] = 'info') => {
+    setGameLog(prev => [
+      { id: Date.now().toString(), timestamp: new Date(), message, type },
+      ...prev.slice(0, 49), // keep last 50 entries
+    ]);
+  }, []);
 
   const setPlayerStats = useCallback((newStats: Partial<PlayerStats>) => {
-    setPlayerStatsState(prevStats => ({ ...prevStats, ...newStats }));
+    setPlayerStatsState(prev => ({ ...prev, ...newStats }));
   }, []);
 
   const setCurrentMission = useCallback((mission: Mission | null) => {
     setCurrentMissionState(mission);
   }, []);
-  
+
   const updateGameProgress = useCallback((progress: string) => {
-    setPlayerStatsState(prevStats => ({ ...prevStats, gameProgress: progress }));
+    setPlayerStatsState(prev => ({ ...prev, gameProgress: progress }));
   }, []);
 
   const setMissionLoadingStatus = useCallback((isLoading: boolean) => {
     setIsLoadingMission(isLoading);
   }, []);
 
+  const gainXP = useCallback((amount: number) => {
+    setPlayerStatsState(prev => {
+      const newXP = prev.xp + amount;
+      if (newXP >= prev.xpToNextLevel) {
+        const newLevel = prev.level + 1;
+        addLogEntry(`LEVEL UP! You reached Level ${newLevel}!`, 'success');
+        return {
+          ...prev,
+          xp: newXP - prev.xpToNextLevel,
+          xpToNextLevel: Math.floor(prev.xpToNextLevel * 1.5),
+          level: newLevel,
+          maxHealth: prev.maxHealth + 10,
+          health: Math.min(prev.health + 10, prev.maxHealth + 10),
+        };
+      }
+      return { ...prev, xp: newXP };
+    });
+  }, [addLogEntry]);
+
+  const addKill = useCallback(() => {
+    setPlayerStatsState(prev => ({ ...prev, kills: prev.kills + 1 }));
+    addLogEntry('Enemy neutralized. +1 Kill.', 'danger');
+  }, [addLogEntry]);
+
+  const addScore = useCallback((points: number) => {
+    setPlayerStatsState(prev => ({ ...prev, score: prev.score + points }));
+  }, []);
+
+  const completeMission = useCallback(() => {
+    setPlayerStatsState(prev => {
+      const scoreGain = prev.level * 500;
+      addLogEntry(`Mission complete! +${scoreGain} score, +${prev.level * 50} XP.`, 'success');
+      return { ...prev, score: prev.score + scoreGain };
+    });
+    gainXP(playerStats.level * 50);
+    setCurrentMissionState(null);
+  }, [gainXP, playerStats.level, addLogEntry]);
+
   return (
-    <GameContext.Provider value={{ 
-      playerStats, 
-      currentMission, 
+    <GameContext.Provider value={{
+      playerStats,
+      currentMission,
       isLoadingMission,
-      setPlayerStats, 
-      setCurrentMission, 
+      gameLog,
+      setPlayerStats,
+      setCurrentMission,
       updateGameProgress,
-      setMissionLoadingStatus
+      setMissionLoadingStatus,
+      addLogEntry,
+      gainXP,
+      addKill,
+      addScore,
+      completeMission,
     }}>
       {children}
     </GameContext.Provider>

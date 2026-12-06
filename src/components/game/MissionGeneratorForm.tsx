@@ -23,8 +23,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useGameContext, type Mission } from '@/contexts/GameContext';
-import { generateMission, type GenerateMissionInput } from '@/ai/flows/generate-mission';
+import { useGameContext } from '@/contexts/GameContext';
+import { generateMission } from '@/ai/flows/generate-mission';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
@@ -56,17 +56,14 @@ export function MissionGeneratorForm() {
     setIsSubmitting(true);
     setMissionLoadingStatus(true);
     try {
-      const missionInput: GenerateMissionInput = {
+      const newMission = await generateMission({
         playerLevel: playerStats.level,
         currentLocation: playerStats.currentLocation,
         gameProgress: values.gameProgress,
         difficulty: values.difficulty,
-      };
+      });
       
-      const newMission = await generateMission(missionInput);
-      
-      // The AI flow already returns the correct structure for Mission
-      setCurrentMission(newMission as Mission);
+      setCurrentMission({ ...newMission, objective: newMission.missionObjective });
       updateGameProgress(values.gameProgress); // Update game progress in context
 
       toast({
